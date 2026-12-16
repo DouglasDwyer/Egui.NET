@@ -47,6 +47,7 @@ pub struct Column {
     resizable: Option<bool>,
 
     /// Resolved together with the table-wide resize default before sizing.
+    #[cfg_attr(feature = "serde", serde(skip))]
     separator_left: ColumnSeparator,
 
     /// If set, we should accurately measure the size of this column this frame

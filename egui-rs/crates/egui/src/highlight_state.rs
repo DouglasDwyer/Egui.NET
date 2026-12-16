@@ -5,6 +5,7 @@ use crate::Response;
 ///
 /// See [`crate::Ui::delayed_highlight`] and [`crate::Ui::resize_line_stroke`].
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub enum HighlightState {
     /// Neither hovered nor active.
     #[default]

@@ -542,7 +542,7 @@ struct Prepared {
     openness: f32,
 }
 
-impl CollapsingHeader<'_> {
+impl CollapsingHeader {
     fn begin(self, ui: &mut Ui) -> Prepared {
         assert!(
             ui.layout().main_dir().is_vertical(),

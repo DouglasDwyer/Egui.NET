@@ -78,6 +78,7 @@ pub enum EmbeddedViewPlacement {
 /// ```
 #[must_use = "You should put this widget in a ui with `ui.add(widget);`"]
 #[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct EmbeddedView {
     id: Id,
     size: Option<Vec2>,

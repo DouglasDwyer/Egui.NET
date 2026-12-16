@@ -134,6 +134,7 @@ impl DelayedHighlight {
 /// How a highlight from [`crate::Ui::delayed_highlight`] disappears
 /// when the thing is no longer hovered.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub enum FadeOut {
     /// Disappear right away.
     Instant,

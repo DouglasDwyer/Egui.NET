@@ -2480,9 +2480,9 @@ impl Ui {
     ///
     /// The name must be unique within the current parent,
     /// or you need to use [`CollapsingHeader::id_salt`].
-    pub fn collapsing<'a, R>(
+    pub fn collapsing<R>(
         &mut self,
-        heading: impl IntoAtoms<'a>,
+        heading: impl IntoAtoms,
         add_contents: impl FnOnce(&mut Ui) -> R,
     ) -> CollapsingResponse<R> {
         CollapsingHeader::new(heading).show(self, add_contents)
