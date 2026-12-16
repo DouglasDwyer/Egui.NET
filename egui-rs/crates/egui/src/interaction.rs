@@ -8,8 +8,9 @@ use self::{hit_test::WidgetHits, id::IdSet, input_state::PointerEvent, memory::I
 /// based on:
 /// * Widget rects from precious frame
 /// * Mouse/touch input
-/// * Current [`InteractionState`].
+/// * Current `InteractionState`.
 #[derive(Clone, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct InteractionSnapshot {
     /// The widget that got clicked this frame.
     pub clicked: Option<Id>,

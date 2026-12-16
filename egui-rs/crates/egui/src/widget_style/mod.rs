@@ -179,7 +179,7 @@ pub struct CheckboxStyle {
 impl WidgetStyle for CheckboxStyle {}
 
 /// Dedicated separator style
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, Copy)]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct SeparatorStyle {
     /// How much space is allocated in the layout direction

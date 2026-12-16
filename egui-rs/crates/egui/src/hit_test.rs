@@ -2,7 +2,7 @@ use ahash::HashMap;
 
 use emath::TSTransform;
 
-use crate::{LayerId, Pos2, Sense, WidgetRect, WidgetRects, emath, id::IdSet};
+use crate::{LayerId, Pos2, Sense, WidgetRect, WidgetRects, id::IdSet};
 
 /// Result of a hit-test against [`WidgetRects`].
 ///
@@ -11,6 +11,7 @@ use crate::{LayerId, Pos2, Sense, WidgetRect, WidgetRects, emath, id::IdSet};
 /// Note that this doesn't care if the mouse button is pressed or not,
 /// or if we're currently already dragging something.
 #[derive(Clone, Debug, Default)]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct WidgetHits {
     /// All widgets close to the pointer, back-to-front.
     ///
@@ -443,7 +444,7 @@ mod tests {
 
     use emath::{Rect, pos2, vec2};
 
-    use crate::{Id, Sense};
+    use crate::Id;
 
     use super::*;
 

@@ -1,8 +1,9 @@
+//! Per-pass state, which is reset at the start of each pass.
+
 use ahash::HashMap;
 
 use crate::{Align, Id, IdMap, LayerId, Rangef, Rect, Vec2, WidgetRects, id::IdSet, style};
 
-#[cfg(debug_assertions)]
 use crate::{Align2, Color32, FontId, NumExt as _, Painter, pos2};
 
 /// Reset at the start of each frame.
@@ -43,7 +44,8 @@ pub struct PerLayerState {
     pub widget_with_tooltip: Option<Id>,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct ScrollTarget {
     // The range that the scroll area should scroll to.
     pub range: Rangef,
@@ -73,15 +75,14 @@ pub struct AccessKitPassState {
     pub parent_map: IdMap<Id>,
 }
 
-#[cfg(debug_assertions)]
 #[derive(Clone)]
+#[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct DebugRect {
     pub rect: Rect,
     pub callstack: String,
     pub is_clicking: bool,
 }
 
-#[cfg(debug_assertions)]
 impl DebugRect {
     pub fn paint(self, painter: &Painter) {
         let Self {
@@ -225,6 +226,9 @@ pub struct PassState {
 
     pub accesskit_state: Option<AccessKitPassState>,
 
+    /// The embedded views on screen this pass, in the order they were added.
+    pub(crate) embedded_views: Vec<crate::embedded_view::EmbeddedViewShown>,
+
     /// Highlight these widgets the next pass.
     pub highlight_next_pass: IdSet,
 
@@ -247,6 +251,7 @@ impl Default for PassState {
             scroll_target: [None, None],
             scroll_delta: (Vec2::default(), style::ScrollAnimation::none()),
             accesskit_state: None,
+            embedded_views: Vec::new(),
             highlight_next_pass: Default::default(),
 
             #[cfg(debug_assertions)]
@@ -271,6 +276,7 @@ impl PassState {
             scroll_target,
             scroll_delta,
             accesskit_state,
+            embedded_views,
             highlight_next_pass,
 
             #[cfg(debug_assertions)]
@@ -288,6 +294,7 @@ impl PassState {
         *root_ui_min_rect = None;
         *scroll_target = [None, None];
         *scroll_delta = Default::default();
+        embedded_views.clear();
 
         #[cfg(debug_assertions)]
         {
