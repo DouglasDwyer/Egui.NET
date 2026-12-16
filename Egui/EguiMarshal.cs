@@ -15,16 +15,10 @@ namespace Egui;
 internal static class EguiMarshal
 {
     /// <summary>
-    /// The call state reused by non-re-entrant calls on this thread.
+    /// Stores argument/return buffers for reuse.
     /// </summary>
     [ThreadStatic]
-    private static FfiCallState? _cachedState;
-
-    /// <summary>
-    /// Whether <see cref="_cachedState"/> is currently held by an in-flight call.
-    /// </summary>
-    [ThreadStatic]
-    private static bool _cachedStateInUse;
+    private static List<FfiCallState>? _stateCache;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Call(EguiFn func)
@@ -196,18 +190,22 @@ internal static class EguiMarshal
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static FfiCallState AcquireState()
     {
+        _stateCache ??= new List<FfiCallState>();
+
         FfiCallState state;
-        if (_cachedStateInUse)
+        if (0 < _stateCache.Count)
         {
-            state = new FfiCallState();
+            var index = _stateCache.Count - 1;
+            state = _stateCache[index];
+            _stateCache.RemoveAt(index);
         }
         else
         {
-            state = _cachedState ??= new FfiCallState();
-            _cachedStateInUse = true;
+            state = new FfiCallState();
         }
 
         state.Serializer.Reset();
+
         return state;
     }
 
@@ -217,14 +215,7 @@ internal static class EguiMarshal
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ReleaseState(FfiCallState state)
     {
-        if (ReferenceEquals(state, _cachedState))
-        {
-            _cachedStateInUse = false;
-        }
-        else
-        {
-            state.Dispose();
-        }
+        _stateCache!.Add(state);
     }
 
     /// <summary>
