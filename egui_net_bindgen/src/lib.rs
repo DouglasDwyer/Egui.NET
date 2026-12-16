@@ -632,7 +632,7 @@ const IGNORE_FNS: &[&str] = &[
     "epaint_text_fonts_Fonts_definitions",
     "epaint_text_fonts_Fonts_font_atlas_fill_ratio",
     "epaint_text_fonts_Fonts_font_image_delta",
-    "epaint_text_fonts_Fonts_font_image_size",
+    "epaint_text_fonts_Fonts_font_image_resolution",
     "epaint_text_fonts_Fonts_has_glyph",
     "epaint_text_fonts_Fonts_has_glyphs",
     "epaint_text_fonts_Fonts_image",
@@ -952,8 +952,8 @@ const IGNORE_FNS: &[&str] = &[
     // Memory: pointer-only type
     "egui_memory_Memory_default",
     // NumberFormatter: not possible to bind to C# due to generics
-    "egui_style_NumberFormatter_format",
-    "egui_style_NumberFormatter_new",
+    "egui_style_number_formatter_NumberFormatter_format",
+    "egui_style_number_formatter_NumberFormatter_new",
     // Path: private type
     "epaint_tessellator_Path_add_circle",
     "epaint_tessellator_Path_add_line_loop",
@@ -1220,7 +1220,7 @@ const IGNORE_FNS: &[&str] = &[
     "epaint_texture_atlas_TextureAtlas_image",
     "epaint_texture_atlas_TextureAtlas_new",
     "epaint_texture_atlas_TextureAtlas_prepared_discs",
-    "epaint_texture_atlas_TextureAtlas_size",
+    "epaint_texture_atlas_TextureAtlas_resolution",
     "epaint_texture_atlas_TextureAtlas_take_delta",
     "epaint_texture_handle_TextureHandle_new",
     "epaint_textures_TextureManager_alloc",
@@ -1257,6 +1257,31 @@ const IGNORE_FNS: &[&str] = &[
     "epaint_text_fonts_FontsImpl_options",
     "epaint_text_fonts_FontsImpl_return_shape_buffer",
     "epaint_text_fonts_FontsImpl_take_shape_buffer",
+    // Per-pass bookkeeping that egui exports so its public fields can be named, but that no bound function
+    // returns or accepts
+    "egui_context_ViewportState_default",
+    "egui_hit_test_WidgetHits_default",
+    "egui_interaction_InteractionSnapshot_default",
+    "egui_interaction_InteractionSnapshot_ui",
+    "egui_pass_state_DebugRect_paint",
+    "egui_pass_state_PassState_default",
+    "egui_pass_state_PerLayerState_default",
+    "egui_pass_state_ScrollTarget_new",
+    "egui_pass_state_TooltipPassState_clear",
+    "egui_pass_state_TooltipPassState_default",
+    // Areas: only reachable through `Memory`, which is a pointer-only type
+    "egui_memory_Areas_child_layers",
+    "egui_memory_Areas_layer_id_at",
+    "egui_memory_Areas_visible_layer_ids",
+    // ColorImage::pixels_mut: returns a borrowed slice; the C# `ColorImage` owns its pixels
+    "epaint_image_ColorImage_pixels_mut",
+    // LayoutSection::new: takes a `Range<ByteIndex>`; the public fields are set client-side
+    "epaint_text_text_layout_types_LayoutSection_new",
+    // HighlightState::new: bound manually as a client-side function
+    "egui_highlight_state_HighlightState_new",
+    // TableBuilder::cell_margin and edge_margin: bound manually through the serialized builder
+    "egui_extras_table_TableBuilder_cell_margin",
+    "egui_extras_table_TableBuilder_edge_margin",
 ];
 
 /// Function names to be ignored during generation.

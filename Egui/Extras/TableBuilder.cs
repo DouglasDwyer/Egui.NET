@@ -29,6 +29,8 @@ public ref struct TableBuilder
     private EVec2b _autoShrink;
     private Egui.Containers.ScrollBarVisibility _scrollBarVisibility;
     private bool _animateScrolling;
+    private Margin? _cellMargin;
+    private EVec2b _edgeMargin;
 
     /// <summary>
     /// The <see cref="Ui"/> that this table is being built within.
@@ -53,6 +55,7 @@ public ref struct TableBuilder
         _autoShrink = new EVec2b { X = true, Y = true };
         _scrollBarVisibility = Egui.Containers.ScrollBarVisibility.VisibleWhenNeeded;
         _animateScrolling = true;
+        _edgeMargin = new EVec2b { X = true, Y = true };
     }
 
     /// <summary>
@@ -240,6 +243,34 @@ public ref struct TableBuilder
     }
 
     /// <summary>
+    /// The space between the inner and the outer rect of each cell.<br/>
+    ///
+    /// Default: <see cref="TableStyle.CellMargin"/>.
+    /// </summary>
+    public readonly TableBuilder CellMargin(Margin cellMargin)
+    {
+        var result = this;
+        result._cellMargin = cellMargin;
+        return result;
+    }
+
+    /// <summary>
+    /// Should the table make room for the cell margins on its outside edges?<br/>
+    ///
+    /// If <c>false</c> on an axis, the outer margins of the edge cells stick out of the table,
+    /// so that the cell contents line up with the content around the table.
+    /// Nothing is painted in the margins that stick out.<br/>
+    ///
+    /// Default: <c>true</c> on both axes.
+    /// </summary>
+    public readonly TableBuilder EdgeMargin(EVec2b edgeMargin)
+    {
+        var result = this;
+        result._edgeMargin = edgeMargin;
+        return result;
+    }
+
+    /// <summary>
     /// What layout should we use for the individual cells?
     /// </summary>
     public readonly TableBuilder CellLayout(Layout cellLayout)
@@ -339,7 +370,9 @@ public ref struct TableBuilder
         MaxScrollHeight = _maxScrollHeight,
         AutoShrink = _autoShrink,
         ScrollBarVisibility = _scrollBarVisibility,
-        AnimateScrolling = _animateScrolling
+        AnimateScrolling = _animateScrolling,
+        CellMargin = _cellMargin,
+        EdgeMargin = _edgeMargin
     };
 
     /// <summary>
@@ -364,6 +397,8 @@ public ref struct TableBuilder
         public EVec2b AutoShrink;
         public Egui.Containers.ScrollBarVisibility ScrollBarVisibility;
         public bool AnimateScrolling;
+        public Margin? CellMargin;
+        public EVec2b EdgeMargin;
 
         internal static void Serialize(Bincode.BincodeSerializer serializer, TableOptions value) => value.Serialize(serializer);
 
@@ -422,6 +457,18 @@ public ref struct TableBuilder
             AutoShrink.Serialize(serializer);
             ScrollBarVisibility.Serialize(serializer);
             serializer.serialize_bool(AnimateScrolling);
+
+            if (CellMargin is Margin cellMargin)
+            {
+                serializer.serialize_option_tag(true);
+                cellMargin.Serialize(serializer);
+            }
+            else
+            {
+                serializer.serialize_option_tag(false);
+            }
+
+            EdgeMargin.Serialize(serializer);
 
             serializer.decrease_container_depth();
         }
