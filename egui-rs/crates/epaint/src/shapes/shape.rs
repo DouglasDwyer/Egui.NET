@@ -74,6 +74,15 @@ pub enum Shape {
     /// A cubic [Bézier Curve](https://en.wikipedia.org/wiki/B%C3%A9zier_curve).
     CubicBezier(CubicBezierShape),
 
+    /// Sets the pixels of a rect to transparent black, replacing whatever was painted there
+    /// before.
+    ///
+    /// Shapes painted after it blend over the transparent pixels as usual. Only the part inside
+    /// the clip rect is cleared.
+    Clear(Rect),
+
+    // Keep this last: serde numbers a skipped variant when serializing, but not when deserializing,
+    // so anything declared after it would get different indices in each direction.
     /// Backend-specific painting.
     #[cfg_attr(feature = "serde", serde(skip))]
     Callback(PaintCallback),
@@ -429,6 +438,7 @@ impl Shape {
             Self::QuadraticBezier(bezier) => bezier.visual_bounding_rect(),
             Self::CubicBezier(bezier) => bezier.visual_bounding_rect(),
             Self::Callback(custom) => custom.rect,
+            Self::Clear(rect) => *rect,
         }
     }
 }
@@ -523,6 +533,9 @@ impl Shape {
             }
             Self::Callback(shape) => {
                 shape.rect = transform * shape.rect;
+            }
+            Self::Clear(rect) => {
+                *rect = transform * *rect;
             }
         }
     }

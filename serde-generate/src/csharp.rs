@@ -395,6 +395,11 @@ using System.Numerics;"
     fn quote_serialize_value(&self, value: &str, format: &Format) -> String {
         use Format::*;
         match format {
+            TypeName(name) if self.cstyle_enum_names.contains(name) => format!(
+                "{}SerdeExtensions.Serialize({}, serializer);",
+                self.quote_qualified_name(name),
+                value
+            ),
             TypeName(_) => format!("{}.Serialize(serializer);", value),
             TupleArray { content, size } => format!(
                 "EguiMarshal.SerializerCache<Array{size}<{}>>.Serialize(serializer, {});",

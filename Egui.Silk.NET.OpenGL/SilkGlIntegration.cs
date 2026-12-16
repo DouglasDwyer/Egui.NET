@@ -344,6 +344,13 @@ public class SilkGlIntegration : SilkIntegration
                         }
                         break;
                     }
+                case Primitive.Clear clearPrimitive:
+                    {
+                        SetClipRect(width, height, pixelsPerPoint, primitive.ClipRect.Intersect(clearPrimitive.Value));
+                        _gl.ClearColor(0.0f, 0.0f, 0.0f, 0.0f);
+                        _gl.Clear(ClearBufferMask.ColorBufferBit);
+                        break;
+                    }
             }
         }
     }
@@ -388,17 +395,17 @@ public class SilkGlIntegration : SilkIntegration
 
                     unsafe
                     {
-                        // Safety: the pixel data is pinned and holds `Size[0] * Size[1]` RGBA pixels, which GL copies before returning.
+                        // Safety: the pixel data is pinned and holds `Resolution[0] * Resolution[1]` RGBA pixels, which GL copies before returning.
                         fixed (Color32* data = image.Value.Pixels.ToArray())
                         {
                             if (delta.Pos is null)
                             {
-                                _gl.TexImage2D(GLEnum.Texture2D, 0, (int)GLEnum.Rgba8, (uint)image.Value.Size[0], (uint)image.Value.Size[1], 0, GLEnum.Rgba, GLEnum.UnsignedByte,
+                                _gl.TexImage2D(GLEnum.Texture2D, 0, (int)GLEnum.Rgba8, (uint)image.Value.Resolution[0], (uint)image.Value.Resolution[1], 0, GLEnum.Rgba, GLEnum.UnsignedByte,
                                     data);
                             }
                             else
                             {
-                                _gl.TexSubImage2D(GLEnum.Texture2D, 0, (int)delta.Pos.Value[0], (int)delta.Pos.Value[1], (uint)image.Value.Size[0], (uint)image.Value.Size[1], GLEnum.Rgba, GLEnum.UnsignedByte,
+                                _gl.TexSubImage2D(GLEnum.Texture2D, 0, (int)delta.Pos.Value[0], (int)delta.Pos.Value[1], (uint)image.Value.Resolution[0], (uint)image.Value.Resolution[1], GLEnum.Rgba, GLEnum.UnsignedByte,
                                     data);
                             }
                         }

@@ -9,7 +9,7 @@
     <PackageId>Egui.Silk.NET</PackageId>
     <Title>Egui.Silk.NET</Title>
     <Description>An easy-to-use immediate mode GUI</Description>
-    <Version>0.11.0+0.37.0</Version>
+    <Version>0.12.0+0.38.1</Version>
     <Authors>Douglas Dwyer</Authors>
     <RepositoryUrl>https://github.com/DouglasDwyer/Egui.NET</RepositoryUrl>
     <PackageReadmeFile>README.md</PackageReadmeFile>

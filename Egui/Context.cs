@@ -383,6 +383,25 @@ public sealed partial class Context : EguiObject
     }
 
     /// <summary>
+    /// Read-only access to which widgets are currently being interacted with.
+    /// </summary>
+    public void InteractionSnapshot(Action<InteractionSnapshot> reader)
+    {
+        InteractionSnapshot(s =>
+        {
+            reader(s);
+            return false;
+        });
+    }
+
+    /// <inheritdoc cref="InteractionSnapshot"/>
+    public R InteractionSnapshot<R>(Func<InteractionSnapshot, R> reader)
+    {
+        var snapshot = EguiMarshal.Call<nuint, InteractionSnapshot>(EguiFn.egui_context_Context_interaction_snapshot, Ptr);
+        return reader(snapshot);
+    }
+
+    /// <summary>
     /// Read-only access to <see cref="InputState"/>. 
     /// </summary>
     public void Options(Action<Options> reader)

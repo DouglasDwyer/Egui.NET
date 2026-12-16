@@ -12,8 +12,8 @@ use serde::*;
 #[derive(Debug)]
 #[repr(C)]
 pub struct EguiFfi {
-    /// The meshes from the most recent call to [`Context::tessellate`].
-    clipped_primitives: FfiVec<(Rect, FfiTextureId, FfiVec<u32>, FfiVec<Vertex>)>,
+    /// The meshes and clears from the most recent call to [`Context::tessellate`].
+    clipped_primitives: FfiVec<FfiClippedPrimitive>,
     /// The most recent [`FullOutput::pixels_per_point`].
     pixels_per_point: f32,
     /// The serialized bytes of the most recent [`FullOutput::platform_output`].
@@ -29,16 +29,20 @@ impl EguiFfi {
     pub fn clipped_primitives(&self) -> Vec<ClippedPrimitive> {
         self.clipped_primitives
             .iter()
-            .map(
-                |(clip_rect, texture_id, indices, vertices)| ClippedPrimitive {
-                    clip_rect: *clip_rect,
+            .map(|primitive| match primitive.kind {
+                FfiClippedPrimitiveType::Mesh => ClippedPrimitive {
+                    clip_rect: primitive.clip_rect,
                     primitive: Primitive::Mesh(Mesh {
-                        indices: indices.to_vec(),
-                        texture_id: (*texture_id).into(),
-                        vertices: vertices.to_vec(),
+                        indices: primitive.indices.to_vec(),
+                        texture_id: primitive.texture_id.into(),
+                        vertices: primitive.vertices.to_vec(),
                     }),
                 },
-            )
+                FfiClippedPrimitiveType::Clear => ClippedPrimitive {
+                    clip_rect: primitive.clip_rect,
+                    primitive: Primitive::Clear(primitive.rect),
+                },
+            })
             .collect()
     }
 
@@ -78,7 +82,7 @@ impl EguiFfi {
     /// Sets the most recent output of [`Context::tessellate`].
     ///
     /// [`Primitive::Callback`]s cannot be passed across the FFI boundary,
-    /// and so they are not stored: only [`Primitive::Mesh`] primitives are kept.
+    /// and so they are not stored: only [`Primitive::Mesh`] and [`Primitive::Clear`] primitives are kept.
     pub fn set_clipped_primitives(
         &mut self,
         clipped_primitives: impl IntoIterator<Item = ClippedPrimitive>,
@@ -90,12 +94,25 @@ impl EguiFfi {
                      clip_rect,
                      primitive,
                  }| match primitive {
-                    Primitive::Mesh(mesh) => Some((
+                    Primitive::Mesh(mesh) => Some(FfiClippedPrimitive {
                         clip_rect,
-                        mesh.texture_id.into(),
-                        mesh.indices.into(),
-                        mesh.vertices.into(),
-                    )),
+                        indices: mesh.indices.into(),
+                        kind: FfiClippedPrimitiveType::Mesh,
+                        rect: Rect::NOTHING,
+                        texture_id: mesh.texture_id.into(),
+                        vertices: mesh.vertices.into(),
+                    }),
+                    Primitive::Clear(rect) => Some(FfiClippedPrimitive {
+                        clip_rect,
+                        indices: Vec::new().into(),
+                        kind: FfiClippedPrimitiveType::Clear,
+                        rect,
+                        texture_id: FfiTextureId {
+                            kind: TextureIdKind::Managed,
+                            id: 0,
+                        },
+                        vertices: Vec::new().into(),
+                    }),
                     Primitive::Callback(_) => None,
                 },
             )
@@ -176,6 +193,8 @@ struct PlatformOutput2 {
     pub accesskit_update: Option<accesskit::TreeUpdate>,
     /// The [`PlatformOutput::num_completed_passes`] field.
     pub num_completed_passes: usize,
+    /// The [`PlatformOutput::embedded_views`] field.
+    pub embedded_views: Vec<EmbeddedViewOutput>,
 }
 
 impl From<PlatformOutput2> for PlatformOutput {
@@ -188,6 +207,7 @@ impl From<PlatformOutput2> for PlatformOutput {
             ime: value.ime,
             accesskit_update: value.accesskit_update,
             num_completed_passes: value.num_completed_passes,
+            embedded_views: value.embedded_views,
             ..Default::default()
         }
     }
@@ -203,8 +223,37 @@ impl From<PlatformOutput> for PlatformOutput2 {
             ime: value.ime,
             accesskit_update: value.accesskit_update,
             num_completed_passes: value.num_completed_passes,
+            embedded_views: value.embedded_views,
         }
     }
+}
+
+/// An FFI-compatible version of [`ClippedPrimitive`].
+#[derive(Debug)]
+#[repr(C)]
+struct FfiClippedPrimitive {
+    /// The [`ClippedPrimitive::clip_rect`] of the primitive.
+    pub clip_rect: Rect,
+    /// The indices of a mesh. Empty for clears.
+    pub indices: FfiVec<u32>,
+    /// Which kind of primitive this is.
+    pub kind: FfiClippedPrimitiveType,
+    /// The area of a [`Primitive::Clear`]. Unused by meshes.
+    pub rect: Rect,
+    /// The texture of a mesh. Unused by clears.
+    pub texture_id: FfiTextureId,
+    /// The vertices of a mesh. Empty for clears.
+    pub vertices: FfiVec<Vertex>,
+}
+
+/// Identifies a variant of [`Primitive`].
+#[derive(Copy, Clone, Debug)]
+#[repr(C)]
+enum FfiClippedPrimitiveType {
+    /// The [`Primitive::Mesh`] variant.
+    Mesh,
+    /// The [`Primitive::Clear`] variant.
+    Clear,
 }
 
 /// An FFI-compatible version of [`TextureId`].
