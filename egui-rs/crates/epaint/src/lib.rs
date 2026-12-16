@@ -195,13 +195,16 @@ pub struct ClippedPrimitive {
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub enum Primitive {
     Mesh(Mesh),
-    #[cfg_attr(feature = "serde", serde(skip))]
-    Callback(PaintCallback),
 
     /// Sets the pixels of this rect (in points) to transparent black, without blending.
     ///
     /// Only the part inside [`ClippedPrimitive::clip_rect`] is cleared. See [`Shape::Clear`].
     Clear(emath::Rect),
+
+    // Keep this last: serde numbers a skipped variant when serializing, but not when deserializing,
+    // so anything declared after it would get different indices in each direction.
+    #[cfg_attr(feature = "serde", serde(skip))]
+    Callback(PaintCallback),
 }
 
 // ---------------------------------------------------------------------------

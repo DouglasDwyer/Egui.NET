@@ -74,16 +74,18 @@ pub enum Shape {
     /// A cubic [Bézier Curve](https://en.wikipedia.org/wiki/B%C3%A9zier_curve).
     CubicBezier(CubicBezierShape),
 
-    /// Backend-specific painting.
-    #[cfg_attr(feature = "serde", serde(skip))]
-    Callback(PaintCallback),
-
     /// Sets the pixels of a rect to transparent black, replacing whatever was painted there
     /// before.
     ///
     /// Shapes painted after it blend over the transparent pixels as usual. Only the part inside
     /// the clip rect is cleared.
     Clear(Rect),
+
+    // Keep this last: serde numbers a skipped variant when serializing, but not when deserializing,
+    // so anything declared after it would get different indices in each direction.
+    /// Backend-specific painting.
+    #[cfg_attr(feature = "serde", serde(skip))]
+    Callback(PaintCallback),
 }
 
 #[test]
