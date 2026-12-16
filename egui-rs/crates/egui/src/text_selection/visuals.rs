@@ -15,7 +15,7 @@ use crate::{
 
 use super::CCursorRange;
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Copy, Debug)]
 #[cfg_attr(feature = "serde", derive(serde::Deserialize, serde::Serialize))]
 pub struct RowVertexIndices {
     pub row: usize,
