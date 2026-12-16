@@ -15,10 +15,16 @@ namespace Egui;
 internal static class EguiMarshal
 {
     /// <summary>
-    /// Stores argument/return buffers for reuse.
+    /// A stack that holds argument/return buffers for reuse.
     /// </summary>
     [ThreadStatic]
-    private static List<FfiCallState>? _stateCache;
+    private static Array32<FfiCallState> _stateCache;
+
+    /// <summary>
+    /// The number of filled entries in <see cref="_stateCache"/>.
+    /// </summary>
+    [ThreadStatic]
+    private static int _stateCacheCount;
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static void Call(EguiFn func)
@@ -190,14 +196,11 @@ internal static class EguiMarshal
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static FfiCallState AcquireState()
     {
-        _stateCache ??= new List<FfiCallState>();
-
         FfiCallState state;
-        if (0 < _stateCache.Count)
+        if (0 < _stateCacheCount)
         {
-            var index = _stateCache.Count - 1;
-            state = _stateCache[index];
-            _stateCache.RemoveAt(index);
+            _stateCacheCount--;
+            state = _stateCache[_stateCacheCount];
         }
         else
         {
@@ -215,7 +218,15 @@ internal static class EguiMarshal
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     private static void ReleaseState(FfiCallState state)
     {
-        _stateCache!.Add(state);
+        if (_stateCacheCount < _stateCache.Length)
+        {
+            _stateCache[_stateCacheCount] = state;
+            _stateCacheCount++;
+        }
+        else
+        {
+            state.Dispose();
+        }
     }
 
     /// <summary>
