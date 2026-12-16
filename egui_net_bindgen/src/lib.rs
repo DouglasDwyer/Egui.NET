@@ -8,6 +8,7 @@ use egui::color_picker::*;
 use egui::containers::menu::*;
 use egui::containers::*;
 use egui::ecolor::*;
+use egui::emath::easing::*;
 use egui::emath::*;
 use egui::epaint::Primitive;
 use egui::epaint::text::cursor::*;

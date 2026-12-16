@@ -77,7 +77,7 @@ impl EguiFfi {
 
     /// Sets the most recent output of [`Context::tessellate`].
     ///
-    /// [`Primitive::Callback`]s cannot be passed across the FFI boundary,
+    /// [`Primitive::Callback`]s and [`Primitive::Clear`]s cannot be passed across the FFI boundary,
     /// and so they are not stored: only [`Primitive::Mesh`] primitives are kept.
     pub fn set_clipped_primitives(
         &mut self,
@@ -96,7 +96,7 @@ impl EguiFfi {
                         mesh.indices.into(),
                         mesh.vertices.into(),
                     )),
-                    Primitive::Callback(_) => None,
+                    Primitive::Callback(_) | Primitive::Clear(_) => None,
                 },
             )
             .collect::<Vec<_>>()
@@ -176,6 +176,8 @@ struct PlatformOutput2 {
     pub accesskit_update: Option<accesskit::TreeUpdate>,
     /// The [`PlatformOutput::num_completed_passes`] field.
     pub num_completed_passes: usize,
+    /// The [`PlatformOutput::embedded_views`] field.
+    pub embedded_views: Vec<EmbeddedViewOutput>,
 }
 
 impl From<PlatformOutput2> for PlatformOutput {
@@ -188,6 +190,7 @@ impl From<PlatformOutput2> for PlatformOutput {
             ime: value.ime,
             accesskit_update: value.accesskit_update,
             num_completed_passes: value.num_completed_passes,
+            embedded_views: value.embedded_views,
             ..Default::default()
         }
     }
@@ -203,6 +206,7 @@ impl From<PlatformOutput> for PlatformOutput2 {
             ime: value.ime,
             accesskit_update: value.accesskit_update,
             num_completed_passes: value.num_completed_passes,
+            embedded_views: value.embedded_views,
         }
     }
 }
