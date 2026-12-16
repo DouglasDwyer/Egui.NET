@@ -11,7 +11,7 @@ resolver = "2"
 
 [workspace.package]
 edition = "2024"
-version = "0.11.0+0.37.0"
+version = "0.12.0+0.38.1"
 
 [profile.dev]
 debug = "line-tables-only"
@@ -38,12 +38,12 @@ bincode = { version = "2.0.1", default-features = false, features = [ "serde", "
 bitflags = { version = "2", default-features = false }
 convert_case = { version = "0.11.0", default-features = false }
 csbindgen = { version = "1.9.7", default-features = false }
-egui = { version = "0.37.0", default-features = false }
-egui_extras = { version = "0.37.0", default-features = false, features = [ "datepicker", "image", "serde", "svg", "svg_text", "syntect" ] }
-egui_plot = { version = "0.38.0", default-features = false, features = [ "serde" ] }
+egui = { version = "0.38.1", default-features = false }
+egui_extras = { version = "0.38.1", default-features = false, features = [ "datepicker", "image", "serde", "svg", "svg_text", "syntect" ] }
+egui_plot = { version = "0.39.0", default-features = false, features = [ "serde" ] }
 # `default-formats` minus `avif`: that pulls in the rav1e AVIF *encoder*, which egui never uses and which drags in wasm-bindgen on wasm32.
 image = { version = "0.25.9", default-features = false, features = [ "bmp", "dds", "exr", "ff", "gif", "hdr", "ico", "jpeg", "png", "pnm", "qoi", "tga", "tiff", "webp" ] }
-jiff = { version = "0.2.29", default-features = false, features = [ "std", "tz-system" ] }
+jiff = { version = "1.0", default-features = false, features = [ "std", "tz-system" ] }
 mimalloc = { version = "0.1.52", default-features = false }
 rustdoc-types = { version = "0.61.0", default-features = false }
 serde = { version = "1.0.228", default-features = false, features = [ "derive" ] }

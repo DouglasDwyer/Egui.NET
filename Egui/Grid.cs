@@ -18,7 +18,7 @@ public partial record struct Grid
     public Grid Striped(bool striped)
     {
         var result = this;
-        result._striped = true;
+        result._striped = striped;
         return result;
     }
 
@@ -30,7 +30,8 @@ public partial record struct Grid
         {
             style = ui.Style;
             var newStyle = style;
-            newStyle.Visuals.Striped = _striped.Value;
+            newStyle.Visuals.Grid.Striped = _striped.Value;
+            newStyle.Visuals.Striped &= _striped.Value;
             ui.SetStyle(newStyle);
         }
 
@@ -57,7 +58,8 @@ public partial record struct Grid
         {
             style = ui.Style;
             var newStyle = style;
-            newStyle.Visuals.Striped = _striped.Value;
+            newStyle.Visuals.Grid.Striped = _striped.Value;
+            newStyle.Visuals.Striped &= _striped.Value;
             ui.SetStyle(newStyle);
         }
 
